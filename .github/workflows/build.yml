@@ -72,22 +72,30 @@ jobs:
         run: curl -fsSL --retry 5 --retry-all-errors --retry-delay 60 -o source.osm.pbf "$SOURCE_URL"
       - name: Build routing tiles for the whole source
         run: tools/build_valhalla.sh source.osm.pbf "$RUNNER_TEMP/valhalla"
-      - name: Build and publish the packs
+      # No token here: the build downloads and runs third-party tools.
+      - name: Build the packs
         env:
-          GH_TOKEN: ${{ github.token }}
           SOURCE_URL: ${{ matrix.source }}
           ROUTING_BUILD: ${{ matrix.name }}-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           export VALHALLA_DIR="$RUNNER_TEMP/valhalla"
           chmod +x tools/build_pack.sh
-          mkdir -p entry
           FILES=$(python3 -c 'import glob,json,os; print(" ".join(f for f in sorted(glob.glob("regions/*.json")) if json.load(open(f))["source"] == os.environ["SOURCE_URL"]))')
           test -n "$FILES"
-          df -h .
           for FILE in $FILES; do
             REGION_ID=$(FILE="$FILE" python3 -c 'import json,os; print(json.load(open(os.environ["FILE"]))["id"])')
             BBOX=$(FILE="$FILE" python3 -c 'import json,os; print(",".join(str(x) for x in json.load(open(os.environ["FILE"]))["bbox"]))')
             tools/build_pack.sh "$REGION_ID" "$BBOX" source.osm.pbf out
+            echo "$FILE" >> built.txt
+            df -h .
+          done
+      - name: Publish releases and write the catalogue entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p entry
+          while read -r FILE; do
+            REGION_ID=$(FILE="$FILE" python3 -c 'import json,os; print(json.load(open(os.environ["FILE"]))["id"])')
             TAG="$REGION_ID-$(date -u +%Y%m%d%H%M)"
             gh release create "$TAG" "out/$REGION_ID.zip" --title "$TAG" \
               --notes "Region pack built from OpenStreetMap data (ODbL, © OpenStreetMap contributors)."
@@ -101,9 +109,7 @@ jobs:
                "routingBuild": b["routingBuild"]}
           json.dump(e, open("entry/" + r["id"] + ".json", "w"), indent=2)
           PY
-            rm "out/$REGION_ID.zip"
-            df -h .
-          done
+          done < built.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: entry-${{ matrix.name }}
