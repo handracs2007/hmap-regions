@@ -1,6 +1,6 @@
 {
-  "id": "selangor-kl",
-  "name": "Selangor and Kuala Lumpur",
+  "id": "selangor",
+  "name": "Selangor",
   "country": "Malaysia",
   "bbox": [100.80, 2.55, 102.00, 3.90],
   "source": "https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf"
