@@ -54,6 +54,8 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -79,7 +81,10 @@ jobs:
           export VALHALLA_DIR="$RUNNER_TEMP/valhalla"
           chmod +x tools/build_pack.sh
           mkdir -p entry
-          for FILE in $(python3 -c 'import glob,json,os; print(" ".join(f for f in sorted(glob.glob("regions/*.json")) if json.load(open(f))["source"] == os.environ["SOURCE_URL"]))'); do
+          FILES=$(python3 -c 'import glob,json,os; print(" ".join(f for f in sorted(glob.glob("regions/*.json")) if json.load(open(f))["source"] == os.environ["SOURCE_URL"]))')
+          test -n "$FILES"
+          df -h .
+          for FILE in $FILES; do
             REGION_ID=$(FILE="$FILE" python3 -c 'import json,os; print(json.load(open(os.environ["FILE"]))["id"])')
             BBOX=$(FILE="$FILE" python3 -c 'import json,os; print(",".join(str(x) for x in json.load(open(os.environ["FILE"]))["bbox"]))')
             tools/build_pack.sh "$REGION_ID" "$BBOX" source.osm.pbf out
@@ -96,6 +101,8 @@ jobs:
                "routingBuild": b["routingBuild"]}
           json.dump(e, open("entry/" + r["id"] + ".json", "w"), indent=2)
           PY
+            rm "out/$REGION_ID.zip"
+            df -h .
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

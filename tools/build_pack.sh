@@ -56,10 +56,12 @@ sed -e "s#@OSM_PBF@#$WORK/region.osm.pbf#" -e "s#@GRAPH_DIR@#$PACK/graph#" "$HER
 (cd "$CFG" && java -Xmx4g -jar "$GRAPHHOPPER_JAR" import config.yml)
 
 ROUTING_JSON=""
+ROUTING_CONTENTS=""
 if [ -n "${VALHALLA_DIR:-}" ]; then
   echo "== Cutting Valhalla tiles"
   python3 "$HERE/cut_valhalla.py" "$VALHALLA_DIR/tiles" "$BBOX" "$PACK/valhalla"
   ROUTING_JSON="\"routingBuild\": \"${ROUTING_BUILD:?}\","
+  ROUTING_CONTENTS="\"valhalla/\", "
 fi
 
 echo "== Building search index"
@@ -72,7 +74,7 @@ cat > "$PACK/meta.json" <<JSON
   "dataDate": "$DATA_DATE",
   $ROUTING_JSON
   "graphhopper": "$GRAPHHOPPER_VERSION",
-  "contents": ["tiles.pmtiles", "graph/", "valhalla/", "search.db", "meta.json"]
+  "contents": ["tiles.pmtiles", "graph/", $ROUTING_CONTENTS"search.db", "meta.json"]
 }
 JSON
 

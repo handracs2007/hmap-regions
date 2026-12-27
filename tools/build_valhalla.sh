@@ -14,5 +14,9 @@ valhalla_build_config \
   --mjolnir-admin "$OUT/admins.sqlite" --mjolnir-timezone "" > "$OUT/build.json"
 # Country data: without it Valhalla assumes traffic drives on the right.
 valhalla_build_admins -c "$OUT/build.json" "$SRC"
-test -s "$OUT/admins.sqlite"
+python3 - "$OUT/admins.sqlite" <<'PY'
+import sqlite3, sys
+count = sqlite3.connect(sys.argv[1]).execute("select count(*) from admins where admin_level = 2").fetchone()[0]
+sys.exit(0 if count else "No country boundary in the source, so driving side would be unknown")
+PY
 valhalla_build_tiles -c "$OUT/build.json" "$SRC"
