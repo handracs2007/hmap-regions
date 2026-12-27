@@ -1,0 +1,7 @@
+{
+  "id": "jakarta",
+  "name": "Jakarta",
+  "country": "Indonesia",
+  "bbox": [106.40, -6.80, 107.25, -5.90],
+  "source": "https://download.geofabrik.de/asia/indonesia-latest.osm.pbf"
+}
