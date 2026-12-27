@@ -7,6 +7,9 @@
 #   curl -LO https://download.geofabrik.de/asia/indonesia-latest.osm.pbf
 #   tools/regions/build_pack.sh lombok 115.75,-9.05,116.80,-8.10 indonesia-latest.osm.pbf out/
 #
+# Set VALHALLA_DIR (output of build_valhalla.sh for the whole source) and ROUTING_BUILD (an id shared by
+# every region cut from that build) to add Valhalla tiles.
+#
 # Needs: java 17+, osmium-tool, python3, zip, sha256sum, curl. Planetiler and GraphHopper jars are downloaded
 # on first use (set PLANETILER_JAR / GRAPHHOPPER_JAR to use your own). Set SKIP_TILES=1 to build
 # only the routing graph (used by the quick test, since Planetiler needs many download hosts).
@@ -52,6 +55,13 @@ CFG="$WORK/config"; mkdir -p "$CFG"
 sed -e "s#@OSM_PBF@#$WORK/region.osm.pbf#" -e "s#@GRAPH_DIR@#$PACK/graph#" "$HERE/graphhopper.yml" > "$CFG/config.yml"
 (cd "$CFG" && java -Xmx4g -jar "$GRAPHHOPPER_JAR" import config.yml)
 
+ROUTING_JSON=""
+if [ -n "${VALHALLA_DIR:-}" ]; then
+  echo "== Cutting Valhalla tiles"
+  python3 "$HERE/cut_valhalla.py" "$VALHALLA_DIR/tiles" "$BBOX" "$PACK/valhalla"
+  ROUTING_JSON="\"routingBuild\": \"${ROUTING_BUILD:?}\","
+fi
+
 echo "== Building search index"
 python3 "$HERE/build_search.py" "$WORK/region.osm.pbf" "$PACK/search.db"
 
@@ -60,8 +70,9 @@ cat > "$PACK/meta.json" <<JSON
   "id": "$ID",
   "bbox": [$(echo "$BBOX" | sed 's/,/, /g')],
   "dataDate": "$DATA_DATE",
+  $ROUTING_JSON
   "graphhopper": "$GRAPHHOPPER_VERSION",
-  "contents": ["tiles.pmtiles", "graph/", "search.db", "meta.json"]
+  "contents": ["tiles.pmtiles", "graph/", "valhalla/", "search.db", "meta.json"]
 }
 JSON
 
@@ -72,6 +83,6 @@ ZIP="$OUT/$ID.zip"
 SHA=$(sha256sum "$ZIP" | cut -d' ' -f1)
 SIZE=$(stat -c %s "$ZIP")
 cat > "$OUT/$ID.json" <<JSON
-{ "id": "$ID", "sha256": "$SHA", "sizeBytes": $SIZE, "dataDate": "$DATA_DATE" }
+{ "id": "$ID", "sha256": "$SHA", "sizeBytes": $SIZE, $ROUTING_JSON "dataDate": "$DATA_DATE" }
 JSON
 echo "Built $ZIP ($SIZE bytes, sha256 $SHA)"

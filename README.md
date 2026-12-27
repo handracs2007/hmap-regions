@@ -13,3 +13,10 @@ This repo contains **only map data and the scripts that build it**: no app code,
   and updates `catalogue.json`.
 - `tools/` is the pack builder (Planetiler for tiles, GraphHopper 7.0 for routing, a small script for search).
   Keep GraphHopper's version and profile in sync with the app.
+
+## Cross-state routing
+
+Each pack also carries Valhalla routing tiles (`valhalla/`). The build job makes them once per source
+extract and cuts them per region, so regions that share a `routingBuild` can be joined on the phone.
+Regions from one source are therefore always rebuilt together. Never mix tiles from different builds:
+the result can be a wrong route with no error.

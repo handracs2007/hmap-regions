@@ -29,21 +29,23 @@ jobs:
           want = os.environ["WANT"]
           if want != "all" and not re.fullmatch(r"[a-z0-9-]+", want):
               raise SystemExit("bad region id")
-          items = []
+          regions = []
           for f in sorted(glob.glob("regions/*.json")):
               r = json.load(open(f))
               assert re.fullmatch(r"[a-z0-9-]{1,40}", r["id"]), r["id"]
               assert re.fullmatch(r"https://download\.geofabrik\.de/[A-Za-z0-9/._-]+\.osm\.pbf", r["source"]), r["source"]
               assert len(r["bbox"]) == 4 and all(isinstance(x, (int, float)) for x in r["bbox"])
-              if want in ("all", r["id"]):
-                  items.append({"id": r["id"], "file": f})
+              regions.append(r)
+          # Regions from one source share a routing build, so they are always rebuilt together.
+          wanted = sorted({r["source"] for r in regions if want in ("all", r["id"])})
+          items = [{"name": s.rsplit("/", 1)[1].split("-latest")[0], "source": s} for s in wanted]
           print("matrix=" + json.dumps({"include": items}))
           PY
 
   build:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     permissions:
       contents: write
     strategy:
@@ -57,49 +59,47 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: sudo apt-get update && sudo apt-get install -y osmium-tool zip
-      - name: Read the region definition
-        id: r
-        env:
-          FILE: ${{ matrix.file }}
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          r = json.load(open(os.environ["FILE"]))
-          print("id=" + r["id"])
-          print("bbox=" + ",".join(str(x) for x in r["bbox"]))
-          print("source=" + r["source"])
-          PY
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --require-hashes --no-deps --only-binary=:all: -r tools/requirements-valhalla.txt
       - name: Download source extract
         env:
-          SOURCE_URL: ${{ steps.r.outputs.source }}
+          SOURCE_URL: ${{ matrix.source }}
         run: curl -fsSL --retry 5 --retry-all-errors --retry-delay 60 -o source.osm.pbf "$SOURCE_URL"
-      - name: Build pack
-        env:
-          REGION_ID: ${{ steps.r.outputs.id }}
-          BBOX: ${{ steps.r.outputs.bbox }}
-        run: chmod +x tools/build_pack.sh && tools/build_pack.sh "$REGION_ID" "$BBOX" source.osm.pbf out
-      - name: Publish release and write the catalogue entry
+      - name: Build routing tiles for the whole source
+        run: tools/build_valhalla.sh source.osm.pbf "$RUNNER_TEMP/valhalla"
+      - name: Build and publish the packs
         env:
           GH_TOKEN: ${{ github.token }}
-          REGION_ID: ${{ steps.r.outputs.id }}
-          FILE: ${{ matrix.file }}
+          SOURCE_URL: ${{ matrix.source }}
+          ROUTING_BUILD: ${{ matrix.name }}-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          TAG="$REGION_ID-$(date -u +%Y%m%d%H%M)"
-          gh release create "$TAG" "out/$REGION_ID.zip" --title "$TAG" \
-            --notes "Region pack built from OpenStreetMap data (ODbL, © OpenStreetMap contributors)."
+          export VALHALLA_DIR="$RUNNER_TEMP/valhalla"
+          chmod +x tools/build_pack.sh
           mkdir -p entry
-          TAG="$TAG" python3 - <<'PY'
+          for FILE in $(python3 -c 'import glob,json,os; print(" ".join(f for f in sorted(glob.glob("regions/*.json")) if json.load(open(f))["source"] == os.environ["SOURCE_URL"]))'); do
+            REGION_ID=$(FILE="$FILE" python3 -c 'import json,os; print(json.load(open(os.environ["FILE"]))["id"])')
+            BBOX=$(FILE="$FILE" python3 -c 'import json,os; print(",".join(str(x) for x in json.load(open(os.environ["FILE"]))["bbox"]))')
+            tools/build_pack.sh "$REGION_ID" "$BBOX" source.osm.pbf out
+            TAG="$REGION_ID-$(date -u +%Y%m%d%H%M)"
+            gh release create "$TAG" "out/$REGION_ID.zip" --title "$TAG" \
+              --notes "Region pack built from OpenStreetMap data (ODbL, © OpenStreetMap contributors)."
+            TAG="$TAG" FILE="$FILE" python3 - <<'PY'
           import json, os
           r = json.load(open(os.environ["FILE"]))
           b = json.load(open("out/" + r["id"] + ".json"))
           e = {"id": r["id"], "name": r["name"], "country": r["country"], "bbox": r["bbox"],
                "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/download/" + os.environ["TAG"] + "/" + r["id"] + ".zip",
-               "sha256": b["sha256"], "sizeBytes": b["sizeBytes"], "dataDate": b["dataDate"]}
+               "sha256": b["sha256"], "sizeBytes": b["sizeBytes"], "dataDate": b["dataDate"],
+               "routingBuild": b["routingBuild"]}
           json.dump(e, open("entry/" + r["id"] + ".json", "w"), indent=2)
           PY
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: entry-${{ steps.r.outputs.id }}
+          name: entry-${{ matrix.name }}
           path: entry/
 
   catalogue:
