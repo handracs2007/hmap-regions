@@ -1,3 +1,19 @@
 {
-  "regions": []
+  "regions": [
+    {
+      "id": "lombok",
+      "name": "Lombok",
+      "country": "Indonesia",
+      "bbox": [
+        115.75,
+        -9.05,
+        116.8,
+        -8.1
+      ],
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/lombok-202612271056/lombok.zip",
+      "sha256": "c7191bdcb3e265247b1366ac7aac990e3a55baf16e36645c266c7022bbafe850",
+      "sizeBytes": 29913922,
+      "dataDate": "2026-12-26T21:21:21Z"
+    }
+  ]
 }
