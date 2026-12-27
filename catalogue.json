@@ -10,9 +10,24 @@
         116.8,
         -8.1
       ],
-      "url": "https://github.com/handracs2007/hmap-regions/releases/download/lombok-202612271056/lombok.zip",
-      "sha256": "c7191bdcb3e265247b1366ac7aac990e3a55baf16e36645c266c7022bbafe850",
-      "sizeBytes": 29913922,
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/lombok-202612271136/lombok.zip",
+      "sha256": "ac24f47320df536a6d69a7d4c470cc34a081e33d42b9723de126dc3f29c4b6b5",
+      "sizeBytes": 29913921,
+      "dataDate": "2026-12-26T21:21:21Z"
+    },
+    {
+      "id": "selangor-kl",
+      "name": "Selangor and Kuala Lumpur",
+      "country": "Malaysia",
+      "bbox": [
+        100.8,
+        2.55,
+        102.0,
+        3.9
+      ],
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/selangor-kl-202612271111/selangor-kl.zip",
+      "sha256": "0187dd0e9d5dea05d9e87020430143552c63f5aa5a745b7a09c92d29ee57baa4",
+      "sizeBytes": 89774097,
       "dataDate": "2026-12-26T21:21:21Z"
     }
   ]
