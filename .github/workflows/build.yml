@@ -48,6 +48,7 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
+      max-parallel: 1   # Geofabrik refuses connections when several jobs download at once
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -71,7 +72,7 @@ jobs:
       - name: Download source extract
         env:
           SOURCE_URL: ${{ steps.r.outputs.source }}
-        run: curl -fsSL -o source.osm.pbf "$SOURCE_URL"
+        run: curl -fsSL --retry 5 --retry-all-errors --retry-delay 60 -o source.osm.pbf "$SOURCE_URL"
       - name: Build pack
         env:
           REGION_ID: ${{ steps.r.outputs.id }}

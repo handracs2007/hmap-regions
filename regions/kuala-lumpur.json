@@ -1,0 +1,7 @@
+{
+  "id": "kuala-lumpur",
+  "name": "Kuala Lumpur",
+  "country": "Malaysia",
+  "bbox": [101.60, 3.02, 101.77, 3.26],
+  "source": "https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf"
+}
