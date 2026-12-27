@@ -1,0 +1,17 @@
+# GraphHopper import config for HMap region packs. Used by build_pack.sh (OSM_PBF and GRAPH_DIR are substituted).
+# Keep in sync with GraphHopperRouter.kt: GraphHopper refuses to load a graph built with a different profile.
+# GraphHopper 7.0 with the plain "fastest" weighting is used because newer versions do not run on Android.
+graphhopper:
+  datareader.file: @OSM_PBF@
+  graph.location: @GRAPH_DIR@
+  graph.flag_encoders: car
+  graph.encoded_values: road_class, road_environment, max_speed, lanes
+  profiles:
+    - name: car
+      vehicle: car
+      weighting: fastest
+  # Contraction hierarchies: fast routing on the phone.
+  profiles_ch:
+    - profile: car
+  import.osm.ignored_highways: footway,cycleway,path,pedestrian,steps
+  graph.dataaccess.default_type: RAM_STORE

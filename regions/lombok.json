@@ -1,0 +1,7 @@
+{
+  "id": "lombok",
+  "name": "Lombok",
+  "country": "Indonesia",
+  "bbox": [115.75, -9.05, 116.80, -8.10],
+  "source": "https://download.geofabrik.de/asia/indonesia-latest.osm.pbf"
+}
