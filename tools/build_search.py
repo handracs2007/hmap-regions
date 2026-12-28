@@ -14,7 +14,9 @@ import tempfile
 import unicodedata
 
 POI_KEYS = ("amenity", "shop", "tourism", "leisure", "historic", "office", "healthcare", "craft")
-SKIP_AMENITY = {"bench", "waste_basket", "parking_space", "bicycle_parking", "shelter", "toilets", "vending_machine",
+# Listed even without a name, under this one: drivers look for them, and most have none in OSM.
+UNNAMED = {"fuel": "Petrol station", "toilets": "Toilets"}
+SKIP_AMENITY = {"bench", "waste_basket", "parking_space", "bicycle_parking", "shelter", "vending_machine",
                 "recycling", "post_box", "drinking_water", "waste_disposal", "street_lamp", "grave_yard"}
 STREET_HIGHWAYS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential",
                    "living_street", "service", "road"}
@@ -48,6 +50,13 @@ def category(tags):
     return None
 
 
+def display_name(tags):
+    """The name to list a feature under, or None to leave it out."""
+    if tags.get("amenity") == "toilets" and tags.get("access") in ("private", "no"):
+        return None
+    return tags.get("name") or UNNAMED.get(tags.get("amenity"))
+
+
 def address(tags):
     parts = []
     street = tags.get("addr:street")
@@ -64,7 +73,8 @@ def main(pbf, out):
     with tempfile.TemporaryDirectory() as tmp:
         named = os.path.join(tmp, "named.osm.pbf")
         geo = os.path.join(tmp, "named.geojsonseq")
-        subprocess.run(["osmium", "tags-filter", "--overwrite", "-o", named, pbf, "nwr/name"], check=True)
+        wanted = ["nwr/name", "nwr/amenity=" + ",".join(UNNAMED)]
+        subprocess.run(["osmium", "tags-filter", "--overwrite", "-o", named, pbf, *wanted], check=True)
         subprocess.run(["osmium", "export", "--overwrite", "-f", "geojsonseq", "-o", geo, named], check=True)
         with open(geo, encoding="utf-8") as fh:
             data = fh.read()
@@ -83,7 +93,7 @@ def main(pbf, out):
             continue
         f = json.loads(line)
         tags = f.get("properties", {})
-        name = tags.get("name")
+        name = display_name(tags)
         cat = category(tags)
         if not name or not cat or not f.get("geometry"):
             continue
