@@ -10,11 +10,11 @@
         107.25,
         -5.9
       ],
-      "url": "https://github.com/handracs2007/hmap-regions/releases/download/jakarta-202612280805/jakarta.zip",
-      "sha256": "0dc5fabd5edfcc0c2aa656c5c6f63875c4b43a507404775d585debb8d689fe28",
-      "sizeBytes": 249887238,
-      "dataDate": "2026-12-27T21:21:36Z",
-      "routingBuild": "indonesia-52250038300-1"
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/jakarta-202701011240/jakarta.zip",
+      "sha256": "7374b6f34f4eb5a5bfd8fdf225cd89e21383f6fb63450481d6fadd88f95f2248",
+      "sizeBytes": 249916879,
+      "dataDate": "2026-12-31T21:24:20Z",
+      "routingBuild": "indonesia-53130444072-1"
     },
     {
       "id": "kuala-lumpur",
@@ -26,11 +26,11 @@
         101.77,
         3.26
       ],
-      "url": "https://github.com/handracs2007/hmap-regions/releases/download/kuala-lumpur-202612280812/kuala-lumpur.zip",
-      "sha256": "dc944f0f4ab3a3e4381021a1bfd44dd708feb683cd1e5f16a542eb0ee1d187e6",
-      "sizeBytes": 57936375,
-      "dataDate": "2026-12-27T21:21:36Z",
-      "routingBuild": "malaysia-singapore-brunei-52250038300-1"
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/kuala-lumpur-202701011251/kuala-lumpur.zip",
+      "sha256": "3b2a107b3419a47725ee35dc4f2741e37cdd49eb4b66a419b40628bebe7b17a1",
+      "sizeBytes": 57969176,
+      "dataDate": "2026-12-31T21:24:20Z",
+      "routingBuild": "malaysia-singapore-brunei-53130444072-1"
     },
     {
       "id": "lombok",
@@ -42,11 +42,11 @@
         116.8,
         -8.1
       ],
-      "url": "https://github.com/handracs2007/hmap-regions/releases/download/lombok-202612280805/lombok.zip",
-      "sha256": "f6b6a11ff6eb23f57a554e2e1b0fbf4a0159693d5764d4c7e8c864cb5d8716b6",
-      "sizeBytes": 46431034,
-      "dataDate": "2026-12-27T21:21:36Z",
-      "routingBuild": "indonesia-52250038300-1"
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/lombok-202701011241/lombok.zip",
+      "sha256": "f173c21e750df953bd2910694ad9ac5523093c57ff1e362c4d70cdbd4b594554",
+      "sizeBytes": 46462057,
+      "dataDate": "2026-12-31T21:24:20Z",
+      "routingBuild": "indonesia-53130444072-1"
     },
     {
       "id": "selangor",
@@ -58,11 +58,11 @@
         102.0,
         3.9
       ],
-      "url": "https://github.com/handracs2007/hmap-regions/releases/download/selangor-202612280812/selangor.zip",
-      "sha256": "d17931db5f2341225454d004ee3c4f934544ea32a6cadd28e93b652c26e19545",
-      "sizeBytes": 152821980,
-      "dataDate": "2026-12-27T21:21:36Z",
-      "routingBuild": "malaysia-singapore-brunei-52250038300-1"
+      "url": "https://github.com/handracs2007/hmap-regions/releases/download/selangor-202701011251/selangor.zip",
+      "sha256": "0d32403e57a8f97f1e073ad8006444b70bdfc45ac95aec83bf820f48ecc73895",
+      "sizeBytes": 152907666,
+      "dataDate": "2026-12-31T21:24:20Z",
+      "routingBuild": "malaysia-singapore-brunei-53130444072-1"
     }
   ]
 }
